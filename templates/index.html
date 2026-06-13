@@ -1,45 +1,268 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Clasificación de clientes</title>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Clasificación Inteligente de Clientes</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
     <style>
-      body { font-family: Arial, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 16px; }
-      label { display:block; margin-top:8px; }
-      input { padding:6px; width:200px; }
-      .result { margin-top:16px; padding:10px; border:1px solid #ddd; background:#f9f9f9 }
-      .error { color: #a00 }
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+
+            background:
+            linear-gradient(rgba(0,0,0,.85), rgba(0,0,0,.85)),
+            url("https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1600&q=80");
+
+            background-size:cover;
+            background-position:center;
+            color:white;
+        }
+
+        .container{
+            width:100%;
+            max-width:700px;
+            padding:35px;
+
+            background:rgba(20,20,20,.85);
+            backdrop-filter:blur(12px);
+
+            border:1px solid rgba(255,0,0,.3);
+            border-radius:20px;
+
+            box-shadow:
+            0 0 25px rgba(255,0,0,.2),
+            0 0 50px rgba(255,0,0,.1);
+        }
+
+        .header{
+            text-align:center;
+            margin-bottom:30px;
+        }
+
+        .header i{
+            font-size:60px;
+            color:#ff2b2b;
+            margin-bottom:15px;
+        }
+
+        .header h1{
+            color:#ff3b3b;
+            margin-bottom:10px;
+            font-size:2rem;
+        }
+
+        .header p{
+            color:#ccc;
+        }
+
+        .input-group{
+            margin-bottom:20px;
+        }
+
+        label{
+            display:block;
+            margin-bottom:8px;
+            color:#ddd;
+            font-weight:600;
+        }
+
+        input{
+            width:100%;
+            padding:14px;
+            border:none;
+            border-radius:12px;
+
+            background:#252525;
+            color:white;
+
+            outline:none;
+            transition:.3s;
+            font-size:16px;
+        }
+
+        input:focus{
+            border:1px solid #ff2b2b;
+            box-shadow:0 0 10px rgba(255,0,0,.5);
+        }
+
+        .btn{
+            width:100%;
+            padding:15px;
+            border:none;
+            border-radius:12px;
+
+            background:linear-gradient(45deg,#ff0000,#b30000);
+            color:white;
+
+            font-size:16px;
+            font-weight:bold;
+            cursor:pointer;
+            transition:.3s;
+        }
+
+        .btn:hover{
+            transform:translateY(-2px);
+            box-shadow:0 0 20px rgba(255,0,0,.5);
+        }
+
+        .result{
+            margin-top:25px;
+            padding:20px;
+
+            background:#161616;
+            border-left:5px solid #ff2b2b;
+            border-radius:12px;
+        }
+
+        .result h2{
+            color:#ff3b3b;
+            margin-bottom:10px;
+        }
+
+        .error{
+            background:#450000;
+            color:#ff8d8d;
+            padding:12px;
+            border-radius:10px;
+            margin-bottom:15px;
+        }
+
+        .footer{
+            margin-top:25px;
+            text-align:center;
+            color:#777;
+            font-size:14px;
+        }
+
+        .stats{
+            display:flex;
+            gap:15px;
+            margin-top:20px;
+        }
+
+        .card{
+            flex:1;
+            background:#1f1f1f;
+            padding:15px;
+            border-radius:12px;
+            text-align:center;
+            border:1px solid rgba(255,0,0,.2);
+        }
+
+        .card i{
+            color:#ff2b2b;
+            font-size:28px;
+            margin-bottom:10px;
+        }
+
+        .card h3{
+            font-size:14px;
+            color:#aaa;
+        }
     </style>
-  </head>
-  <body>
-    <h1>Clasificación de clientes</h1>
-    <p>Introduce los datos de ingresos y gastos para ver el grupo asignado.</p>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <i class="fas fa-chart-line"></i>
+        <h1>Clasificación Inteligente de Clientes</h1>
+        <p>Segmentación automática mediante Machine Learning</p>
+    </div>
 
     {% if error %}
-      <p class="error">{{ error }}</p>
+    <div class="error">
+        <i class="fas fa-triangle-exclamation"></i>
+        {{ error }}
+    </div>
     {% endif %}
 
     <form method="post" action="/predict">
-      <label>Ingresos:
-        <input name="ingresos" type="text" value="{{ ingresos or '' }}" placeholder="ej. 3500" />
-      </label>
-      <label>Gastos:
-        <input name="gastos" type="text" value="{{ gastos or '' }}" placeholder="ej. 1200" />
-      </label>
-      <div style="margin-top:10px">
-        <button type="submit">Clasificar</button>
-      </div>
+
+        <div class="input-group">
+            <label>
+                <i class="fas fa-money-bill-trend-up"></i>
+                Ingresos
+            </label>
+            <input
+                name="ingresos"
+                type="number"
+                step="any"
+                value="{{ ingresos or '' }}"
+                placeholder="Ej. 3500">
+        </div>
+
+        <div class="input-group">
+            <label>
+                <i class="fas fa-wallet"></i>
+                Gastos
+            </label>
+            <input
+                name="gastos"
+                type="number"
+                step="any"
+                value="{{ gastos or '' }}"
+                placeholder="Ej. 1200">
+        </div>
+
+        <button class="btn" type="submit">
+            <i class="fas fa-brain"></i>
+            Clasificar Cliente
+        </button>
+
     </form>
 
     {% if group %}
-      <div class="result">
-        <strong>Resultado:</strong>
-        <p>Ingresos: {{ ingresos }} — Gastos: {{ gastos }}</p>
+    <div class="result">
+        <h2>
+            <i class="fas fa-user-check"></i>
+            Resultado de Clasificación
+        </h2>
+
+        <p><strong>Ingresos:</strong> {{ ingresos }}</p>
+        <p><strong>Gastos:</strong> {{ gastos }}</p>
         <p><strong>Grupo asignado:</strong> {{ group }}</p>
-      </div>
+    </div>
     {% endif %}
 
-    
-  </body>
+    <div class="stats">
+        <div class="card">
+            <i class="fas fa-users"></i>
+            <h3>Segmentación</h3>
+        </div>
+
+        <div class="card">
+            <i class="fas fa-robot"></i>
+            <h3>Machine Learning</h3>
+        </div>
+
+        <div class="card">
+            <i class="fas fa-chart-pie"></i>
+            <h3>Análisis</h3>
+        </div>
+    </div>
+
+    <div class="footer">
+        Sistema Inteligente de Clasificación de Clientes
+    </div>
+
+</div>
+
+</body>
 </html>
